@@ -14,6 +14,10 @@
 
 詳しいセットアップ手順は [`docs/guide/getting-started.md`](docs/guide/getting-started.md) を参照してください。
 
+このテンプレートから作ったリポジトリでは、`.github/workflows/main-red-notify.yml` の `if` と `workflow-id` を書き換えてください。
+両方にこのテンプレートの CI の ID を固定で書いています。ID はリポジトリごとに異なり、書き換えないと main の赤の通知が黙って動きません。
+既定ブランチに `ci.yml` が入った後に `gh api repos/<org>/<name>/actions/workflows/ci.yml --jq .id` で ID を読み、両方を書き換えます。
+
 ## ワークフロー
 
 アイデアは6フェーズを順に進行します。フェーズ間には判定ゲートがあり、適切なタイミングで Go/No-Go を判断します。
