@@ -11,7 +11,7 @@
 | `args.skillDir` | スキルディレクトリ（`scripts/` の 1 つ上）の絶対パス。人間（起動手順）が渡す。形式だけをホストが検証する |
 | `scripts/run-verified.sh` | 実行前にスクリプトの SHA-256 を照合する launcher。`bash "<skillDir>/scripts/run-verified.sh" <sha256> <name>.sh …` で起動する（実行ビットに依存しない） |
 | `scripts/measure-residual-bytes.sh` / `measure-free-disk.sh` | 測定本体。入力はパスの一覧（標準入力）または 1 件（引数）。出力は 1 行の封筒 |
-| `scripts/observe-pr.sh` | monitor の観測本体（第 2 弾）。入力は PR 番号・base・branch・issue・App slug（引数）。モードは `pr` / `checks` / `required` / `reviews` / `threads` / `threads-detail` / `push`（第 3 弾）/ `added-files`（Issue #658。下の「新規追加ファイルの衝突ゲート」節）/ `policy-paths`（Issue #760。下の「方針パスのゲート」節）/ `fix-overlap`（Issue #910。下の「同じ行への指摘の連鎖ゲート」節）/ `optin-record`（Issue #603。下の「opt-in テスト記録ゲートの観測」節）。出力は 1 行の封筒（`threads-detail` だけは外部由来の自由文を含む非信頼データで、封筒ではない）。`--wait` は有界の待機 |
+| `scripts/observe-pr.sh` | monitor の観測本体（第 2 弾）。入力は PR 番号・base・branch・issue・App slug（引数）。モードは `pr` / `checks` / `required` / `reviews` / `threads` / `threads-detail` / `review-history`（PR の全レビュースレッドの履歴。下の「レビュー履歴の取得」節）/ `push`（第 3 弾）/ `added-files`（Issue #658。下の「新規追加ファイルの衝突ゲート」節）/ `policy-paths`（Issue #760。下の「方針パスのゲート」節）/ `fix-overlap`（Issue #910。下の「同じ行への指摘の連鎖ゲート」節）/ `optin-record`（Issue #603。下の「opt-in テスト記録ゲートの観測」節）。出力は 1 行の封筒（`threads-detail` は外部由来の自由文を含む非信頼データで、封筒ではない。`review-history` は自由文を区切りの内側に出し、最終行だけが封筒）。`--wait` は有界の待機 |
 | `scripts/base-merge.sh` | 自動 base 取り込みの本体（第 3 弾）。入力は PR 番号・branch・base・期待 owner/repo（引数）。**封筒を使わない**。出力の最後の 1 行は `BASE_MERGE_RESULT {…}`（キーは `BASE_MERGE_SCHEMA` と同じ） |
 | `scripts/pr-push.sh` | pr-create と fix の起点の確立・base 取り込み・push・PR 作成（第 4 弾）。リモートの branch の有無・sha は ref 名の完全一致で決め、入れ子の ref で誤判定しない（Issue #770）。モードは `prepare` / `push` / `pr`。**封筒を使わない**。出力の最後の 1 行は `PR_PUSH_RESULT {…}` |
 | `scripts/reply-resolve.sh` | Merge ループの fix による定型の対応報告の返信と resolve（Issue #759）。**封筒を使わない**（進捗専用）。出力の最後の 1 行は `REPLY_RESOLVE_RESULT {…}`。書き込みは返信と resolve の 2 mutation だけ（静的ガードが決め打ちの 2 行だけを許可）。防ぐもの: 返信本文への未信頼入力の混入・返信失敗スレッドの resolve・`--allow` 外のスレッド・HEAD/origin/PR head 不一致での投稿。入れ子の ref による head の誤解決（完全一致で解決）・viewer の pending review（下書き）への返信の混入（Issue #769）。防がないもの: 許可リスト内の修正していないスレッドへの定型返信 |
@@ -136,6 +136,7 @@ payload には**入力の束縛** `inputSha256` を入れる。残置バイト�
 | `required`（required context の不足件数） | autoMerge ラン専用の 3g。`ready` を返す前の助言的確認 | しない（発行元束縛は merge-exec (v-b) が独立に検証する。名前の存在確認は助言） |
 | `reviews`（外部 App のレビュー・check-run 件数） | cursor のレビュー到着待ち・外部 App の起動確認 | しない（merge-exec が `external-review-missing` を独立に判定する） |
 | `threads` / `threads-detail`（未解決スレッド） | unresolved-comments の判定と fix への指摘の受け渡し | しない（merge-exec が未解決スレッド数を自分で再取得する） |
+| `review-history`（PR の全スレッドの履歴） | push する fix が前の巡の指摘と箇所ごとの巡の数を知るため。手元の CLI での調査 | しない（表示専用。ホストは出力を読まず、マージ・resolve・停止の判定に使わない） |
 
 **payload は整数と ASCII の固定語彙・40 桁 16 進だけ**で、PR のコメント本文・チェック名・context 名・ログイン名のような外部由来の文字列を含めない。そのため canonical JSON の定義の差（キー順・エスケープ・非 ASCII）が問題にならず、スクリプト（`jq -cS`）とホスト（`canonicalJson`）の出力が一致することを `dev/implement-issue-tree/tests/observe-pr-host.test.mjs` が実走で固定する。`threads-detail` の自由文は非信頼データとして監視エージェントが読むだけで、プロンプトに戻す値（封筒）には入らない。
 
@@ -191,6 +192,20 @@ payload には**入力の束縛** `inputSha256` を入れる。残置バイト�
 - **payload にパスの文字列を入れない**: 件数（`files` / `policy` / `unplanned` / `truncated`）と state の語彙だけ
 - **防がないもの**: 封筒を偽造する悪意あるエージェント（偽の「計画外 0 件」は従来の挙動に戻るだけ）、宣言済みのパスの中での過剰な変更、ファイルでない設定変更（API による ruleset 変更は既存の `REPO_SETTINGS_POLICY` が扱う）。fix を経ていない PR の Implement による計画外変更は対象外
 
+## レビュー履歴の取得（`observe-pr.sh --mode review-history`）
+
+PR の全レビュースレッド（resolve 済み・AI レビューの旧指摘・人や他エージェントのスレッドを含む）を、読み取り専用で取る。push する fix は手順 1b で次のコマンドを実行し、手元でも同じスクリプトで取れる。
+
+```sh
+bash <skillDir>/scripts/observe-pr.sh --nonce manual --mode review-history --repo OWNER/REPO --pr 123
+```
+
+- **出力は 2 部構成**: (1) `----- BEGIN UNTRUSTED DATA <nonce> …` と `----- END UNTRUSTED DATA <nonce> -----` の行に挟んだ履歴 JSON 1 行、(2) 最終行の封筒。封筒の payload は整数だけ（`totalThreads`・`fetchedThreads`・`includedThreads`・`files`・`truncated`・`filesTruncated`）で、自由文は区切りの内側にだけ出す（封筒には外部由来の文字列を入れない不変条件を保つ）。書き手は nonce を知らないので区切りを偽装できない
+- **履歴 JSON の形**: `version` / `repo` / `pr` / `total_threads` / `fetched_threads` / `included_threads` / `truncated` / `files[]`（`path`・`review_rounds`・`threads`・`resolved`・`ai_findings`。巡の数の降順）/ `files_truncated` / `threads[]`（時系列。`id`・`path`・`line`・`is_resolved`・`resolved_by`・`is_outdated`・`author`・`is_ai_finding`・`ai_reviewer`・`original_commit`・`comment`・`reply_count`・`replies[]`）。形は Fandhe-AI/actions の `ai-review/scripts/collect-review-history.mjs` の出力にそろえる。`is_ai_finding` は投稿者が `github-actions` で、本文の末尾が ai-review のマーカー行のときだけ真
+- **上限**: ページ数 10（`OBSERVE_PR_HISTORY_PAGES`）、出すスレッド数 100（`OBSERVE_PR_HISTORY_MAX_THREADS`）、整形後 JSON の文字数 30000（`OBSERVE_PR_HISTORY_MAX_CHARS`。1000〜60000）、先頭コメント 1500 文字・返信 500 文字 × 最新 3 件、`files[]` 100 件。超えたら古い側から落とし（最新 1 件は必ず残す）`truncated` を真にする。壁時計の残りが足りず 2 ページ目以降を取れないときも取得失敗ではなく `truncated`
+- **終了コード**: 0 = 取得できた / 2 = 使い方の誤り（`--wait` は取らない）/ 3 = 封筒を作れなかった / 5 = 取得失敗。取得失敗は区切りのデータを出さず `err:1`・`outcome:error` の封筒だけを出す（「スレッド 0 件」へ畳まない）
+- **保証しないこと**: 本文・ログイン名・`is_resolved`・`resolved_by` は PR の参加者が作れる非信頼データで、resolve 済みは決着を意味しない（レビュー側は自分の旧指摘を毎巡 resolve する）。履歴は P0/P1・セキュリティの指摘を対象外にする根拠にしない。ホストは出力を採用しない。文字数は jq のコードポイントで数えるため、UTF-16 で数える上流の実装と境界の数値が少しずれ得る。ホスト側の台帳（監視結果から積む履歴と巡回数）は、取得に失敗したときと再開時の代わりとして残る
+
 ## 同じ行への指摘の連鎖ゲート（`observe-pr.sh --mode fix-overlap`。Issue #910）
 
 Merge ループの fix が指摘に応えて同じ行へ句を足し続けるのを、次の fix を起動する直前に止める。専用の転記エージェント（`merge:fix-overlap:#N`）が固定コマンド（`--from <起点>`）を実行し、ホストが封筒の nonce・入力のハッシュ（他のモードの 9 行に `--from` の行を足したもの）・sha256 を照合して `classifyFixOverlap` で分類する。起点は、fix を起動したラウンドの checks 封筒（`applyChecksObservation` が照合済み）の `headSha` だけで、fix の自己申告も monitor の `headSha` も使わない。重なりが連続 2 回（`SAME_LINE_STOP`）なら `blocked`（quality）。
@@ -205,6 +220,23 @@ Merge ループの fix が指摘に応えて同じ行へ句を足し続けるの
   - 起点が無いラウンド（checks 封筒が無い・照合に通らない・conflicting 経路の seed ラウンド）の fix は評価しない。指摘が観測より遅れて付いたものも数えない
   - 回数はプロセス内だけで持ち、再開すると 0 から数える（`fixCount` の上限 6 は残る）
   - 封筒を偽造する悪意あるエージェント（偽の「重なり 0」は従来の挙動に戻るだけ）。受け入れ条件の解釈は fix の判断で、ホストは検証しない
+
+## fix の指摘への対応の選び方（Issue #987）
+
+Merge ループの fix（push する fix）は、指摘ごとに 3 つから対応を選ぶ。1 件ずつコードを足して応えると、足したコード自体への指摘や保証の範囲を広げる指摘が巡ごとに続いて収束しないため。プロンプトの手順 2a（`fixChoiceLines`）に固定文で置く。Review ループ（push しない fix）には出さない（push も resolve も巡の数も無い）。
+
+- **当てはめる順**: 1 → 2 → 3 の順に見て、最初に当たったものを選ぶ。1 と 2 で迷えば 1。
+  1. 直す: 実際の欠陥（制御フローの誤り・fail-open・データ破壊など）はその箇所を局所的に直す
+  2. 類型ごと閉じる: 前の巡の修正で足したコード自体への指摘、保証の範囲を広げるよう求める指摘（解決先の照合・環境の端の挙動など）。P0/P1・セキュリティ上の指摘には使わない。範囲を広げたコミットの手前まで戻すか単純化し、保証しないこと・受け入れる限界を書いて push する。そのスレッドは手順 5 の resolve 対象にせず、`outOfScopeComments` に記録して人の判断に委ねる（reason は「類型ごと閉じた（戻した・限界を明記した）。resolve は人の判断に委ねる」の趣旨）。resolve してよいのは選び方 1（指摘された問題そのものを直した push）だけ
+  3. issue 化の候補: 巡の数（今回を含む。ホストが数えた値）が 3 以上の箇所への指摘で、1 にも 2 にも当たらないものは直さず `outOfScopeComments` に記録する（従来の対象外の扱いと同じ）
+- **選び方 2 の手順**: 前の巡で足したコードかどうかは、`git log` と `git diff origin/<base>...HEAD` で見るブランチの差分で判断し、スレッド本文・履歴の抜粋は根拠にしない（`REVIEW_HISTORY_POLICY` と同じ）。戻すのは新しいコミット（`git revert` か書き戻し）で、reset・rebase・amend は使わない（`pr-push.sh` はメッセージだけの書き直ししか受け付けない）。限界の書き場所はコード内コメント、次に対象リポジトリの規約・references。範囲の固定文（`fixScopePolicy`）が優先し、受け入れ条件が新しい節・決まりの追加を禁じるときや policyPaths 外の方針に当たるときは書かず、`pushed: false` と理由を返す
+- **P0/P1・セキュリティ**: 2 にも 3 にも回さない。指摘された問題そのものを直した変更を push したときだけ resolve 対象にし、限界を書くだけ・戻すだけの変更では resolve しない。限界として受け入れるときはスレッドを未解決のまま `pushed: false` と理由を返し、blocked で人の明示の承認へ回す。返信だけで閉じる経路・push せずに resolve する経路は作らない（議論コメント禁止と #564 の扱いは変えない）
+- **3 巡の案内**: 巡の数が 3 以上の path があるときだけ、境界の外に件数だけの案内を出す。path は UNTRUSTED の内側の巡の数の行に `（3 巡以上）` と印を付けて示し、境界の外へは出さない
+- **保証しないこと**:
+  - 選び方は fix の判断で、ホストは検証しない。誤分類は既存の仕組み（resolve されない対象外スレッドは `required_review_thread_resolution` で止まり blocked になる・`fixCount` の上限 6）で有界にとどまる
+  - 巡の数は monitor が申告した path から数えた助言値で、再開をまたぐのは巡の数だけ（上限 `PATH_ROUNDS_MAX`）
+  - 限界のコメントを同じ行へ足すと、上の連鎖ゲートの重なりに数えられ得る
+  - 選び方 2 で戻した後にレビュー側が同じ類型を再び指摘することはあり得る。その場合は巡の数が積まれ、選び方 3 に移る
 
 ## 外部チェック観測と対象外ラベルの取得（`repo-scan.sh`・計画 C の P4）の旧版との差と運用上の注意
 
@@ -652,6 +684,7 @@ worktree の中で git を呼ぶ前に、git を使わずファイルの読み�
 反映の issue の前提にある人の作業（`owner:human`）の結果を、本文の文章ではなくスクリプトとホストの決まった処理で読む。Plan が本文を言い換えても判定の式は変わらない。
 
 - 規則: 候補は「書き手が assignee」かつ「`author_association` が OWNER / MEMBER / COLLABORATOR」かつ「1 行目が空白・装飾（`>` `#` `*` `_` `` ` `` `~` `-` `+` `|`）を除いて `結果` + コロン（`:` `：` `﹕` `︓`）で始まる」コメント。最新（id 最大）の 1 件だけを採り、生の 1 行目が `結果: 成功` / `結果: 失敗` / `結果: 未実施` と完全一致すれば success / failure / not-done、それ以外の報告は malformed。古い成功へはフォールバックしない。検出は緩く、成功の受理は厳密にする。
+- 照合の範囲: `owner:human` のラベル名は ASCII の大文字小文字を区別せずに照合する（GitHub のラベル名の扱いと create-issue-tree に揃える）。全角などの類似文字や `owner:joint` は一致させない。login は英数字・ハイフン・アンダースコア（EMU の name_shortcode）を許す。
 - エンジン非依存: gh 内蔵の gojq と jq 1.7 は文字クラスへの Unicode 空白の入り方が違う。フィルタは正規表現関数・文字クラス・`\s` 等を使わず、コードポイントの明示列挙（空白の集合は U+0009 U+000B U+000C U+0020 U+0085 U+00A0 U+1680 U+2000〜U+200D U+2028 U+2029 U+202F U+205F U+2060 U+3000 U+FEFF）と startswith / rtrimstr / split だけで書く。静的検査と、先頭タブ・装飾・BOM・Unicode の空白の回帰テストで固定する。
 - ホスト: 成功以外・取得失敗・契約違反・前提 20 件超は着手せず `blocked`（halt 非カウント）で待たせる（fail-closed）。成功したコメントは id だけを Plan へ渡し、本文は非信頼データとして読ませる。
 - 限界（保証しないこと）: (1) 封筒は転記ミスの検出で、sha256 を自分で計算できるエージェントの捏造は防がない（他の封筒と同じ立場）。(2) 同じ `gh` 認証を使う構成では、エージェントも assignee・MEMBER として書けるので、assignee による限定は「人が書いたこと」を保証しない。(3) 判定は着手時点の 1 回だけで、判定後に Plan が読むまでの間のコメントの編集は検出しない。(4) assignee の付け替えで、過去の報告の採否が変わる。(5) 承認など人の判断そのものが要る結果は、人が反映まで確認する。
