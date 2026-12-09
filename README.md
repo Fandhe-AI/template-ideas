@@ -18,6 +18,10 @@
 両方にこのテンプレートの CI の ID を固定で書いています。ID はリポジトリごとに異なり、書き換えないと main の赤の通知が黙って動きません。
 既定ブランチに `ci.yml` が入った後に `gh api repos/<org>/<name>/actions/workflows/ci.yml --jq .id` で ID を読み、両方を書き換えます。
 
+`.github/workflows/ai-review.yml` の `post-feedback-runner: gha-light-public` と `gate-runner: gha-light-public` は、Fandhe-AI の public リポジトリ専用の軽量ランナーを指します。
+このランナーは、ランナーグループの許可リストに入った public リポジトリでしか使えません。private で作った場合や、許可リストに入れる前は、この 2 行を消してください（ジョブがランナーを得られず待ち続けます）。
+public で使い続ける場合は、PR の作成を `collaborators_only` にし、ランナーグループの許可リストへの追加を org の管理者に依頼します。
+
 ## ワークフロー
 
 アイデアは6フェーズを順に進行します。フェーズ間には判定ゲートがあり、適切なタイミングで Go/No-Go を判断します。
