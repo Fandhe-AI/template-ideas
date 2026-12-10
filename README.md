@@ -22,6 +22,11 @@
 このランナーは、ランナーグループの許可リストに入った public リポジトリでしか使えません。private で作った場合や、許可リストに入れる前は、この 2 行を消してください（ジョブがランナーを得られず待ち続けます）。
 public で使い続ける場合は、PR の作成を `collaborators_only` にし、ランナーグループの許可リストへの追加を org の管理者に依頼します。
 
+`.github/workflows/main-red-notify.yml` の `notify` ジョブの `runs-on` も同じ軽量ランナーを指します（`${{ github.event.repository.private && 'gha-light' || 'gha-light-public' }}`。private の派生では軽量ランナーの `gha-light` になります）。
+GitHub ホステッドの枠を空けるための軽量ジョブの扱いで、条件は Fandhe-AI/actions の `docs/runner-policy.md` §3 です。
+Fandhe-AI の org の外で作った場合や、public でランナーグループの許可リストに入れる前は、`runs-on` を `ubuntu-latest` に書き換えてください（ジョブがランナーを得られず待ち続けます）。
+public のまま使い続ける場合は、上の `ai-review.yml` と同じく PR の作成を `collaborators_only` にし、許可リストへの追加を org の管理者に依頼します。
+
 ## ワークフロー
 
 アイデアは6フェーズを順に進行します。フェーズ間には判定ゲートがあり、適切なタイミングで Go/No-Go を判断します。
