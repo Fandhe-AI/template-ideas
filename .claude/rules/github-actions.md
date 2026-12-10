@@ -29,7 +29,13 @@ Fandhe-AI/actions の `rust-base-ci.yml` の `cache` 入力など）を追加・
 ### 入れる前に効果を測る
 
 - self-hosted runner ではツールチェーン・pnpm store・`CARGO_TARGET_DIR` などがジョブをまたいで残ることがあり、
-  GitHub のキャッシュが無意味（復元時間だけかかる）な場合があります。本リポジトリは GitHub ホステッドですが、
+  GitHub のキャッシュが無意味（復元時間だけかかる）な場合があります。本リポジトリは public のため GitHub ホステッドが既定で、
+  ai-review の gate / preflight / post_feedback（wrapper の `post-feedback-runner`・`gate-runner`）に加え、軽量のジョブ
+  （条件は Fandhe-AI/actions の `docs/runner-policy.md` §3。ビルド・テスト・Docker・sudo・apt・`GITHUB_TOKEN` 以外の secrets・
+  影響の大きい書き込みを使わないもの）の `runs-on` に限り、org の軽量ランナーの public 用（`gha-light-public`。承認済み 2026-12-10）を使えます。
+  review ジョブの provider 専用ランナーの例外とは別枠で、`self-hosted` などほかのセルフホストのラベルは使いません。
+  このテンプレートは private の派生にも複製されるため、軽量のジョブの `runs-on` は
+  `${{ github.event.repository.private && 'gha-light' || 'gha-light-public' }}` の式で書きます（`schedule` で起動するジョブには使いません）。
   private の派生リポジトリで self-hosted を使う場合は特に確かめます
 - 組織内の実例
   - mirror-ui: pnpm キャッシュの復元に 1 ジョブ平均 75 秒かけていましたが、install は `downloaded 0` で効果が無かったため撤去しました
