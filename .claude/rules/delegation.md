@@ -64,5 +64,5 @@ main エージェントは **対話・計画・委譲・報告** に徹する。
 
 - [`delegation-impl.md`](delegation-impl.md) — 作成・編集フェーズの委譲マッピング
 - [`phase-gate.md`](phase-gate.md) — フェーズ完了条件・判定ゲート
-- [`document-quality.md`](document-quality.md) — トレーサビリティ・テンプレ準拠
+- [`phase-doc-criteria.md`](phase-doc-criteria.md) — トレーサビリティ・テンプレ準拠
 - `CLAUDE.md` — エージェント／スキル一覧

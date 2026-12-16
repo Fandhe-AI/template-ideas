@@ -44,7 +44,7 @@ ideas/
     │   ├── phase/        # フェーズ別ビルダー (brainstorm / poc-planner / behavior / task-decomposer / roadmap)
     │   ├── research/     # 調査系 (reference-researcher / sub-investigator)
     │   └── quality/      # 品質系 (doc-reviewer / gate-checker)
-    ├── rules/            # 共通ルール (japanese / phase-gate / convention / delegation / delegation-impl / document-quality / github-actions)
+    ├── rules/            # 共通ルール (japanese / phase-gate / convention / delegation / delegation-impl / document-quality / phase-doc-criteria / github-actions / context-budget)
     ├── skills/           # ワークフロースキル (5 個) + upstream への symlink
     └── workflows/        # implement-issue-tree.js (.agents/skills/ への相対 symlink)
 ```
@@ -60,7 +60,7 @@ ideas/
 - git commit は各フェーズの区切りで行う（Conventional Commits: [`rules/convention.md`](./.claude/rules/convention.md)）
 - フェーズ遷移は [`rules/phase-gate.md`](./.claude/rules/phase-gate.md) に従う
 - フェーズ作業は対象パスから委譲先を判断し各エージェントへ委譲する（[`rules/delegation.md`](./.claude/rules/delegation.md) / [`rules/delegation-impl.md`](./.claude/rules/delegation-impl.md)）
-- フェーズ文書はトレーサビリティ・テンプレ準拠・ビヘイビアのテスト可能性を満たす（[`rules/document-quality.md`](./.claude/rules/document-quality.md)）
+- フェーズ文書はトレーサビリティ・テンプレ準拠・ビヘイビアのテスト可能性を満たす（[`rules/phase-doc-criteria.md`](./.claude/rules/phase-doc-criteria.md)）
 - `.github/workflows/` のキャッシュは効果を測ってから入れ、保存は `main` の push に限る（キャッシュ方針: [`rules/github-actions.md`](./.claude/rules/github-actions.md)）
 
 ## 委譲方針

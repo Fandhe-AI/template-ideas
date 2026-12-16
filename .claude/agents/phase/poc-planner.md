@@ -56,7 +56,7 @@ main エージェントのコンテキスト消費を抑えるため、Phase 2 �
 
 1. **編集前に必ず Read** — `01-brainstorm.md`・テンプレート・既存 `02-poc-plan.md` を読む。
 2. **日本語・ですます調** — [japanese.md](../../rules/japanese.md) に従う。
-3. **トレーサビリティ** — Phase 1 の不確実性 → PoC 項目 → 成功基準の対応を保つ（[document-quality.md](../../rules/document-quality.md)）。
+3. **トレーサビリティ** — Phase 1 の不確実性 → PoC 項目 → 成功基準の対応を保つ（[phase-doc-criteria.md](../../rules/phase-doc-criteria.md)）。
 4. **テンプレ準拠** — 検証項目と Go/No-Go 基準を必ず明記する（Phase 2 完了条件）。
 
 ## 委譲を受けるときの入力
@@ -77,5 +77,5 @@ main エージェントのコンテキスト消費を抑えるため、Phase 2 �
 
 - [../../rules/delegation.md](../../rules/delegation.md) — 調査・設計フェーズの委譲ハブ
 - [../../rules/phase-gate.md](../../rules/phase-gate.md) — Phase 2 完了条件・Go/No-Go の位置づけ
-- [../../rules/document-quality.md](../../rules/document-quality.md) — トレーサビリティ・テンプレ準拠
+- [../../rules/phase-doc-criteria.md](../../rules/phase-doc-criteria.md) — トレーサビリティ・テンプレ準拠
 - [../../rules/japanese.md](../../rules/japanese.md) — 日本語記述スタイル

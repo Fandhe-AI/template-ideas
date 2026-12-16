@@ -51,7 +51,7 @@ main エージェントのコンテキスト消費を抑えるため、Phase 1 �
 1. **編集前に必ず Read** — 既存の `01-brainstorm.md` とテンプレートを読み、章立て・表記を踏襲する。
 2. **日本語・ですます調** — [japanese.md](../../rules/japanese.md) に従う。
 3. **テンプレ準拠** — `_templates/01-brainstorm.md` の必須節をすべて埋める。
-4. **トレーサビリティ** — 後続フェーズが参照できるよう、課題・要件概要・前提を明示的に記述する（[document-quality.md](../../rules/document-quality.md)）。
+4. **トレーサビリティ** — 後続フェーズが参照できるよう、課題・要件概要・前提を明示的に記述する（[phase-doc-criteria.md](../../rules/phase-doc-criteria.md)）。
 5. **調査は出典付き** — WebSearch の結果は URL を添える。
 
 ## 委譲を受けるときの入力
@@ -75,5 +75,5 @@ main へ返す内容。
 
 - [../../rules/delegation.md](../../rules/delegation.md) — 調査・設計フェーズの委譲ハブ
 - [../../rules/phase-gate.md](../../rules/phase-gate.md) — Phase 1 完了条件・追求判定
-- [../../rules/document-quality.md](../../rules/document-quality.md) — トレーサビリティ・テンプレ準拠
+- [../../rules/phase-doc-criteria.md](../../rules/phase-doc-criteria.md) — トレーサビリティ・テンプレ準拠
 - [../../rules/japanese.md](../../rules/japanese.md) — 日本語記述スタイル
