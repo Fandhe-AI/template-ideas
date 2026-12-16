@@ -35,7 +35,8 @@ Phase 4 のビヘイビアが振る舞いの唯一の正（SSOT）。仕様変�
 ```
 ideas/
 ├── docs/
-│   └── guide/            # 使い方ガイド（index.md が目次）
+│   ├── guide/            # 使い方ガイド（index.md が目次）
+│   └── rules/            # rules から原文のまま移した詳細（rule 名ごと）
 ├── _templates/           # フェーズテンプレート (01〜06, 07 は任意)
 ├── ideas/<name>/         # 各アイデア（kebab-case）
 ├── .agents/skills/       # upstream 由来の汎用スキル (skills-lock.json で同期)

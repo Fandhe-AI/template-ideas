@@ -61,6 +61,7 @@ docs/
     best-practices.md       — ベストプラクティス集
     tips-and-pitfalls.md    — 気をつけるポイント・よくある失敗
     claude-code-usage.md    — Claude Code の効果的な活用法
+  rules/                    — .claude/rules から原文のまま移した詳細（rule 名ごと）
 _templates/
   01-brainstorm.md          — ブレインストーミングテンプレート
   02-poc-plan.md            — PoC 計画テンプレート
