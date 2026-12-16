@@ -23,7 +23,7 @@ tools:
 - 該当フェーズのテンプレート（Phase 4 は `_templates/04-behavior/` 配下、その他は `_templates/<NN>-*.md`。レガシー形式の Phase 4・5 は `_templates/legacy/` 配下）の必須節がすべて埋まっているか。
 - 章立て・見出しレベル・表記が既存ファイル群と揃っているか。
 
-### トレーサビリティ（[document-quality.md](../../rules/document-quality.md)）
+### トレーサビリティ（[document-quality.md](../../rules/document-quality.md)・[phase-doc-criteria.md](../../rules/phase-doc-criteria.md)）
 - フェーズ間の連鎖が保たれているか（新形式）:
   - `01-brainstorm`（課題・要件概要）→ `02-poc-plan`（不確実性 → PoC 項目・成功基準）
   - → `03-poc`（検証結果 → 成功基準照合）→ `04-behavior/`（PoC 根拠付きビヘイビア・`<PREFIX>-N`）
@@ -52,7 +52,7 @@ tools:
 
 - 問題点を重要度（Critical / High / Medium / Low）で整理して報告する。
 - 該当ファイル・箇所への markdown リンク（例: [ideas/foo/04-behavior/README.md](../../../ideas/foo/04-behavior/README.md)）と具体的な修正案を示す。
-- 該当する完了条件・ルール（`phase-gate.md` / `document-quality.md`）への参照を含める。
+- 該当する完了条件・ルール（`phase-gate.md` / `document-quality.md` / `phase-doc-criteria.md`）への参照を含める。
 - フェーズ完了・判定ゲート通過の可否について所見を述べる。
 
 ## 委譲を受けるときの入力
@@ -62,6 +62,7 @@ tools:
 
 ## 参照ルール
 
+- [../../rules/document-quality.md](../../rules/document-quality.md) — ビヘイビア SSOT 原則・ID 付与と相互参照
 - [../../rules/phase-doc-criteria.md](../../rules/phase-doc-criteria.md) — トレーサビリティ・テンプレ準拠・レビュー観点
 - [../../rules/phase-gate.md](../../rules/phase-gate.md) — フェーズ完了条件・判定ゲート
 - [../../rules/japanese.md](../../rules/japanese.md) — 日本語記述スタイル
