@@ -63,4 +63,4 @@ phase エージェントへの委譲後、main は以下を確認してから次
 
 - [`delegation.md`](delegation.md) — 調査・設計フェーズの委譲ハブ
 - [`phase-gate.md`](phase-gate.md) — フェーズ完了条件・判定ゲート・逆戻り手順
-- [`document-quality.md`](document-quality.md) — トレーサビリティ・受け入れ基準の品質基準
+- [`phase-doc-criteria.md`](phase-doc-criteria.md) — トレーサビリティ・受け入れ基準の品質基準

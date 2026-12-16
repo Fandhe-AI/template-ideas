@@ -43,7 +43,7 @@ main エージェントのコンテキスト消費を抑えるため、Phase 4 �
 
 ## ビヘイビアの書き方
 
-- 各項目は「**前提** / **操作** / **期待**」の 3 部構成で、検証可能な形で書く（[document-quality.md](../../rules/document-quality.md)）。この形式が受け入れ基準を兼ねる。
+- 各項目は「**前提** / **操作** / **期待**」の 3 部構成で、検証可能な形で書く（[phase-doc-criteria.md](../../rules/phase-doc-criteria.md)）。この形式が受け入れ基準を兼ねる。
 - 曖昧な表現（「適切な」「高速な」）を避け、具体的な数値・条件・操作で表現する。
 - PoC 結果との関連を明示する（どの検証が根拠か。各ファイルの「関連 PoC」節）。
 - ID は `<プレフィクス>-<番号>`。プレフィクスはファイル冒頭で宣言し、番号はファイル内通しで**削除しても再利用しない**（欠番のまま残す）。
@@ -84,5 +84,5 @@ main エージェントのコンテキスト消費を抑えるため、Phase 4 �
 
 - [../../rules/delegation-impl.md](../../rules/delegation-impl.md) — 作成・編集フェーズの委譲マッピング
 - [../../rules/phase-gate.md](../../rules/phase-gate.md) — Phase 4 完了条件・スコープ確認
-- [../../rules/document-quality.md](../../rules/document-quality.md) — トレーサビリティ・ビヘイビアのテスト可能性
+- [../../rules/phase-doc-criteria.md](../../rules/phase-doc-criteria.md) — トレーサビリティ・ビヘイビアのテスト可能性
 - [../../rules/japanese.md](../../rules/japanese.md) — 日本語記述スタイル

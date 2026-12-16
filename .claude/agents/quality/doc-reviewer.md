@@ -62,7 +62,7 @@ tools:
 
 ## 参照ルール
 
-- [../../rules/document-quality.md](../../rules/document-quality.md) — トレーサビリティ・テンプレ準拠・レビュー観点
+- [../../rules/phase-doc-criteria.md](../../rules/phase-doc-criteria.md) — トレーサビリティ・テンプレ準拠・レビュー観点
 - [../../rules/phase-gate.md](../../rules/phase-gate.md) — フェーズ完了条件・判定ゲート
 - [../../rules/japanese.md](../../rules/japanese.md) — 日本語記述スタイル
 - [../../rules/convention.md](../../rules/convention.md) — 命名・ステータス記号
