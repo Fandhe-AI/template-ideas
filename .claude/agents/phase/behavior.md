@@ -84,5 +84,6 @@ main エージェントのコンテキスト消費を抑えるため、Phase 4 �
 
 - [../../rules/delegation-impl.md](../../rules/delegation-impl.md) — 作成・編集フェーズの委譲マッピング
 - [../../rules/phase-gate.md](../../rules/phase-gate.md) — Phase 4 完了条件・スコープ確認
+- [../../rules/document-quality.md](../../rules/document-quality.md) — ビヘイビア SSOT 原則・ID 付与と相互参照
 - [../../rules/phase-doc-criteria.md](../../rules/phase-doc-criteria.md) — トレーサビリティ・ビヘイビアのテスト可能性
 - [../../rules/japanese.md](../../rules/japanese.md) — 日本語記述スタイル
