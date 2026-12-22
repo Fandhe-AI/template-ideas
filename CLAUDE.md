@@ -63,6 +63,8 @@ ideas/
 - フェーズ作業は対象パスから委譲先を判断し各エージェントへ委譲する（[`rules/delegation.md`](./.claude/rules/delegation.md) / [`rules/delegation-impl.md`](./.claude/rules/delegation-impl.md)）
 - フェーズ文書はトレーサビリティ・テンプレ準拠・ビヘイビアのテスト可能性を満たす（[`rules/phase-doc-criteria.md`](./.claude/rules/phase-doc-criteria.md)）
 - `.github/workflows/` のキャッシュは効果を測ってから入れ、保存は `main` の push に限る（キャッシュ方針: [`rules/github-actions.md`](./.claude/rules/github-actions.md)）
+- [`rules/worktree.md`](./.claude/rules/worktree.md): worktree を作成・削除・棚卸しする前に必ず読む（`paths:` 付き。置き場は `_/worktrees/`、操作は `manage-worktrees`）
+- 開発原則: 設計・実装・レビュー・デバッグで判断に迷ったら、`dev-principles` の索引から場面に合う原則を選び、`references/<群>.md` の該当節だけを読む（本書と rules の規約が優先）
 
 ## 委譲方針
 
@@ -137,7 +139,7 @@ main（Claude Code 本体）はフェーズ作業を抱え込まず、対象パ�
 | `/idea-summary <idea-name>` | アイデアの全体サマリーを生成 |
 | `/generate-spec <idea-name>` | `04-behavior/` から仕様書 `spec.md` を自動生成 |
 
-### Upstream 由来の汎用スキル (`.agents/skills/` 配下、10 個)
+### Upstream 由来の汎用スキル (`.agents/skills/` 配下、12 個)
 
 `skills-lock.json` で `Fandhe-AI/agent-cli-skills` と同期している共通スキル群。
 
@@ -146,6 +148,7 @@ main（Claude Code 本体）はフェーズ作業を抱え込まず、対象パ�
 | 共通 | `create-commit`, `create-issue`, `create-plan`, `create-pr` |
 | 実装系 | `implement-issue`, `implement-issue-tree`, `implement-review`, `implement-review-pr` |
 | ドキュメント | `update-docs`, `comment-code` |
+| 開発支援 | `manage-worktrees`, `dev-principles` |
 
 `implement-issue-tree`（イシューツリーの並列自動実装）は `.claude/workflows/implement-issue-tree.js`（`.agents/skills/implement-issue-tree/script/` への相対 symlink）を workflow スクリプトとして使用する。前提（`gh auth` / sub_issues API 疎通）と使い方はスキルの `SKILL.md` を参照。
 上流貢献用の `contribute-skill` / `sync-skills-lock` は未同梱。利用する場合は `npx skills add Fandhe-AI/agent-cli-skills --skill <skill-name>` で取り込む（使い方は [`docs/guide/skill-development.md`](./docs/guide/skill-development.md) を参照）。
