@@ -31,6 +31,12 @@
       "skillPath": "skills/create-pr/SKILL.md",
       "computedHash": "5ae8ce5679092699a475e398e9e92d6987c5b96ece71b452ddaed8a3d54a3744"
     },
+    "decide-before-ask": {
+      "source": "Fandhe-AI/agent-cli-skills",
+      "sourceType": "github",
+      "skillPath": "skills/decide-before-ask/SKILL.md",
+      "computedHash": "468186c3240e081ecd668a254a61603da6b98967343c880d9bdc4e3ccd498121"
+    },
     "dev-principles": {
       "source": "Fandhe-AI/agent-cli-skills",
       "sourceType": "github",
